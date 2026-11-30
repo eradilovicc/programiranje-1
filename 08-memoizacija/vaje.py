@@ -47,13 +47,52 @@ from functools import cache
 # Primer: v seznamu `[2, 3, 6, 8, 4, 4, 6, 7, 12, 8, 9]` kot rezultat vrne
 # podzaporedje `[2, 3, 4, 4, 6, 7, 8, 9]`.
 # -----------------------------------------------------------------------------
+def najdaljse_narascajoce_podazporedje(seznam):
+    if not seznam:
+        return []
+    podzaporedja = [[x] for x in seznam]
+    for i in range(1, len(seznam)):
+        for j in range(i):
+            if seznam[i] >= seznam[j] and len(podzaporedja[j]) + 1 > len(podzaporedja[i]):
+                podzaporedja[i] = podzaporedja[j] + [seznam[i]]
+    return max(podzaporedja, key=len)
+    
 
 # -----------------------------------------------------------------------------
 # Rešitev sedaj popravite tako, da funkcija `vsa_najdaljsa` vrne seznam vseh
 # najdaljših naraščajočih podzaporedij.
 # -----------------------------------------------------------------------------
+def vsa_najdaljsa(sez):
+    n = len(sez)
 
+    if n == 0:
+        return []
 
+    nov = [[[x]] for x in sez]
+
+    for i in range(n):
+        for j in range(i):
+            if sez[j] <= sez[i]:
+                dolzina = len(nov[j][0]) + 1
+
+                if dolzina > len(nov[i][0]):
+                    nov[i] = [pod + [sez[i]] for pod in nov[j]]
+
+                elif dolzina == len(nov[i][0]):
+                    nov[i].extend(
+                        [pod + [sez[i]] for pod in nov[j]]
+                    )
+
+    naj_dolzina = max(len(pod) for skupina in nov for pod in skupina)
+
+    rezultat = []
+
+    for skupina in nov:
+        for pod in skupina:
+            if len(pod) == naj_dolzina:
+                rezultat.append(pod)
+
+    return rezultat
 
 # =============================================================================
 # Žabica
@@ -80,7 +119,29 @@ from functools import cache
 # dva.
 # =============================================================================
 
+def zabica(mocvara):
+    n = len(mocvara)
 
+    @cache
+    def skoci(i, e):
+        if i >= n:
+            return 0
+        
+        trenutna_energija = e + mocvara[i]
+
+        if i + trenutna_energija >= n:
+            return 1
+        
+        najmanj_skokov = float('inf')
+        for dolzina_skoka in range(1, trenutna_energija + 1):
+            preostala_energija = trenutna_energija - dolzina_skoka
+            skoki = 1 + skoci(i + dolzina_skoka, preostala_energija)
+            if skoki < najmanj_skokov:
+                najmanj_skokov = skoki
+                
+        return najmanj_skokov
+
+    return skoci(0, 0)
 
 # =============================================================================
 # Nageljni

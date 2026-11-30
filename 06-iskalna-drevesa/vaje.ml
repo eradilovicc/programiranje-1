@@ -219,6 +219,10 @@ let succ drevo =
     | [] -> None
     | x :: rest -> Some x
 
+(* Nočmo delat s seznami ker ful počasnje, tkoda spodnji način pravilni. O(n) > O(logn) *)
+    
+let succ2 drevo = ()
+
 let pred drevo = succ (mirror drevo)
 
 let primer_succ = succ test_tree
@@ -343,6 +347,7 @@ let balance tree =
   | Node (l, x, r) when imbalance tree = -2 ->
       Node (l, x, rotate_right r) |> rotate_left
   | _ -> tree
+... ta dela samo za dodajanje, ne pa za brisanje
 
 let rec avl_insert x tree =
   match tree with
