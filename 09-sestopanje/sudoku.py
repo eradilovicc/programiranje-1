@@ -186,29 +186,47 @@ class Sudoku:
 
     def ni_v_vrstici(self, vrstica: int, stevilka: int) -> bool:
         """Vrne True, če se `stevilka` še NE pojavi v dani vrstici."""
-        raise NotImplementedError()
+        for element in self.mreza[vrstica]:
+            if element == stevilka:
+                return False
+        return True
 
     def ni_v_stolpcu(self, stolpec: int, stevilka: int) -> bool:
         """Vrne True, če se `stevilka` še NE pojavi v danem stolpcu."""
-        raise NotImplementedError()
+        for element in self.stolpec(stolpec):
+            if element == stevilka:
+                return False
+        return True
 
     def ni_v_skatli(self, skatla: int, stevilka: int) -> bool:
         """Vrne True, če se `stevilka` še NE pojavi v dani škatli (0-8).
         Namig: `self.polja_v_skatli(skatla)`."""
-        raise NotImplementedError()
+        return stevilka not in self.skatla(skatla)
 
     def lahko_postavim(self, vrstica: int, stolpec: int, stevilka: int) -> bool:
         """Vrne True, če lahko `stevilka` postavimo na (prazno) mesto
         (vrstica, stolpec), ne da bi kršili pravila.
         Namig: `self.stevilka_skatle(vrstica, stolpec)`."""
-        raise NotImplementedError()
+
+        skatla = self.stevilka_skatle(vrstica, stolpec)
+        return ( self.ni_v_vrstici(vrstica, stevilka) and 
+                self.ni_v_stolpcu(stolpec, stevilka) and 
+                self.ni_v_skatli(skatla, stevilka)
+                )
 
     # --- 2. naloga: kandidati -------------------------------------------------
 
     def kandidati(self, vrstica: int, stolpec: int) -> list[int]:
         """Vrne urejen seznam vseh številk, ki jih lahko postavimo na
         prazno mesto (vrstica, stolpec)."""
-        raise NotImplementedError()
+
+        kandidati = []
+        for stevilo in range(1, 10):
+            if self.lahko_postavim(vrstica, stolpec, stevilo) == True:
+                kandidati.append(stevilo)
+            else:
+                continue
+        return kandidati
 
     # --- 3. naloga: ali je sudoku pravilno rešen? -----------------------------
 
@@ -216,7 +234,16 @@ class Sudoku:
         """Vrne True, če je mreža polna in v vsaki vrstici, stolpcu in škatli
         nastopa vsaka od številk 1-9 natanko enkrat.
         Namig: `self.vrstica(i)`, `self.stolpec(i)`, `self.skatla(i)`."""
-        raise NotImplementedError()
+        urejen = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        for i in range(9):
+            if (
+                None in self.vrstica(i)
+                or sorted(self.vrstica(i)) != urejen
+                or sorted(self.stolpec(i)) != urejen
+                or sorted(self.skatla(i)) != urejen
+            ): return False
+        return True
+        
 
     # --- 4. naloga: preprosto sestopanje -------------------------------------
 
@@ -234,18 +261,28 @@ class Sudoku:
             # TODO: če lahko številko postavimo na to mesto, jo postavimo
             #       in poskusimo rešiti preostanek sudokuja. Če nam uspe,
             #       vrnemo True, sicer moramo mesto spet izprazniti.
-            raise NotImplementedError()
+            if self.lahko_postavim(mesto[0], mesto[1], stevilka) == True:
+                self.__setitem__(mesto, stevilka)
+                if self.resi_sestopanje():
+                    return True
+                self.__setitem__(mesto, None)
         return False
 
     # --- 5. naloga: vsi kandidati naenkrat ------------------------------------
 
     def vsi_kandidati(self) -> dict[Mesto, list[int]]:
         """Vrne slovar, ki vsakemu praznemu mestu priredi seznam kandidatov."""
-        raise NotImplementedError()
-
+        slovar = {}
+        for mesto in self.prazna_mesta():
+            slovar[mesto] = self.kandidati(mesto[0], mesto[1])
+        return slovar
+        
     def naslednje_mesto(self, kandidati: dict[Mesto, list[int]]) -> Mesto | None:
-        raise NotImplementedError()
+        if not kandidati:
+            return None
+        return min(kandidati, key=lambda mesto: len(kandidati[mesto]))
 
+    
     # --- 6. naloga: razveji in omeji -----------------------------------------
 
     def resi_razveji_in_omeji(self) -> bool:
