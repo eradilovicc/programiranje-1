@@ -1,0 +1,136 @@
+# https://turingmachine.io
+#
+# Adds 1 to a binary number.
+input: '1011'
+blank: ' '
+start state: right
+table:
+  # scan to the rightmost digit
+  right:
+    [1,0]: R
+    ' '  : {L: carry}
+  # then carry the 1
+  carry:
+    1      : {write: 0, L}
+    [0,' ']: {write: 1, L: done}
+  # ustavi se na najbolj levi 
+  left:
+    ' ' : {R: done}
+    [1,0]: L
+  done:
+
+# Doda 2 tko direktno
+input: '1011'
+blank: ' '
+start state: right
+table:
+  # scan to the rightmost digit
+  right:
+    [1,0]: R
+    ' '  : {L: skip}
+  # da bomo začeli seštevati od prezadnje števke
+  skip:
+    [1,0]: {L, carry}
+  # then carry the 1
+  carry:
+    1      : {write: 0, L}
+    [0,' ']: {write: 1, L: left}
+  # ustavi se na najbolj levi 
+  left:
+    ' ' : {R: done}
+    [1,0]: L
+  done:
+
+# Druga možnost s ponavljanjem prvega stroja
+input: '1011'
+blank: ' '
+start state: right
+table:
+  # scan to the rightmost digit
+  right:
+    [1,0]: R
+    ' '  : {L: carry}
+  # then carry the 1
+  carry:
+    1      : {write: 0, L}
+    [0,' ']: {write: 1, L: left}
+  # ustavi se na najbolj levi 
+  left:
+    ' ' : {R: right2}
+    [1,0]: L
+  right2:
+    [1,0]: R
+    ' '  : {L: carry2}
+  # then carry the 1
+  carry2:
+    1      : {write: 0, L}
+    [0,' ']: {write: 1, L: left2}
+  # ustavi se na najbolj levi 
+  left2:
+    ' ' : {R: done}
+    [1,0]: L
+  done:
+
+# Odštevanje 1
+input: '1011'
+blank: ' '
+start state: right
+table:
+  # scan to the rightmost digit
+  right:
+    [1,0]: R
+    ' '  : {L: carry}
+  carry:
+    1      : {write: 1, L}
+    [0,' ']: {write: 0, L: left}
+  # ustavi se na najbolj levi 
+  left:
+    ' ' : {R: clean}
+    [1,0]: L
+  # da gre taprva števka v _
+  clean:
+    0 : {write: ' ', R: check_zero}
+    1 : {L: almost_done}
+  almost_done:
+    ' ' : {R: done}
+  check_zero:
+    1 : {L: almost_done}
+    ' ' : {write: 0, L: almost_done} 
+  done:
+
+# Deljivo s 3? Vrne 1 če je, 0 če ni
+input: '1011'
+blank: ' '
+start state: q0
+table:
+  # začnemo s q0
+  q0:
+    0 : {write : ' ', R}
+    1 : {write : ' ', R: q1}
+    ' ' : {write : 1, L: finish}
+  # q1 je torej ostanek 1
+  q1:
+    0 : {write : ' ', R: q2}
+    1 : {write : ' ', R: q0}
+    ' ' : {write : 0, L: finish}
+  q2:
+    0 : {write : ' ', R: q1}
+    1 : {write : ' ', R}
+    ' ' : {write : 0, L: finish}
+  finish:
+    ' ' : {R: done}
+  done:
+
+# Exercises:
+
+# • Modify the machine to always halt on the leftmost digit
+#   (regardless of the number's length).
+#   Hint: add a state between carry and done.
+
+# • Make a machine that adds 2 instead of 1.
+#   Hint: 2 is '10' in binary, so the last digit is unaffected.
+#   Alternative hint: chain together two copies of the machine from
+#   the first exercise (renaming the states of the second copy).
+
+# • Make a machine to subtract 1.
+#   To simplify things, assume the input is always greater than 0.
